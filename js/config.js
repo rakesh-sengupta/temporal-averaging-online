@@ -64,7 +64,7 @@ window.TA_CONFIG = {
     // URL of the Google Apps Script web app (gdrive/Code.gs), ending in /exec.
     // Empty = no Drive saving (only the local CSV fallback). Can be overridden in the URL
     // with ?gdrive=... for testing.
-    gdrive_url: "",
+    gdrive_url: "https://script.google.com/macros/s/AKfycbxljAdfbA55vjPM9VSOY5R6Xg9r4sUfK6z7Sdyp-7Ot7xAKi64vT4GQJ_l5PjiASwie4Q/exec",
     gdrive_attempts: 3,          // tries per upload before falling back to a download
     contact_email: "rakesh.sengupta@krea.edu.in",
     study_title: "How we judge the duration of sounds",
