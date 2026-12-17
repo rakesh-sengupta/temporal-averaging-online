@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Loopback timing test</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 30px auto; line-height: 1.5; }
+    button { font-size: 16px; padding: 6px 14px; }
+    #log { font-family: monospace; font-size: 13px; white-space: pre-wrap; background: #f4f4f4; padding: 8px; min-height: 120px; }
+  </style>
+  <script src="../vendor/jspsych/jspsych.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/plugin-tone-trial.js"></script>
+</head>
+<body>
+<h1>Loopback timing test</h1>
+<p>Plays real trial sequences, rendered by the same code as the experiment, and writes a log
+of what was scheduled. Record the headphone output with a loopback cable into a line input
+(Audacity or any recorder, mono, 48 kHz, WAV). Start recording, press <b>Start</b>, wait for
+<b>Finished</b>, stop recording. Then run:</p>
+<pre>python3 tools/loopback_analyse.py recording.wav loopback_log.json</pre>
+<p>
+  Sequences: <select id="n"><option>20</option><option selected>60</option><option>200</option></select>
+  &nbsp; Gap between sequences (ms): <input id="gap" value="1500" size="5">
+  &nbsp; <button id="go">Start</button>
+</p>
+<div id="log"></div>
+<script>
+(function () {
+  const C = window.TA_CONFIG, P = jsPsychToneTrial, T = C.timing;
+  const log = (s) => { document.getElementById("log").textContent += s + "\n"; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function schedFor(t, delta) {
+    const s = []; let pos = 0;
+    t.topup_ms.forEach((d, i) => { if (i) s.push({ kind: "silence", ms: T.isi_ms, role: "isi" }); s.push({ kind: "tone", ms: d, role: "topup" }); });
+    s.push({ kind: "silence", ms: T.pause_ms, role: "pause" });
+    if (t.mode === "2ifc") {
+      const comp = t.anchor_T * Math.exp((t.direction === "longer" ? 1 : -1) * delta);
+      const a = t.anchor_first ? [t.anchor_T, comp] : [comp, t.anchor_T];
+      s.push({ kind: "tone", ms: a[0], role: "test1" }, { kind: "silence", ms: T.gap_ms, role: "gap" }, { kind: "tone", ms: a[1], role: "test2" });
+    } else {
+      s.push({ kind: "tone", ms: t.probe_ms, role: "probe" });
+    }
+    s.push({ kind: "silence", ms: T.tail_ms, role: "tail" });
+    return s;
+  }
+
+  document.getElementById("go").addEventListener("click", async () => {
+    const ctx = new AudioContext({ sampleRate: C.audio.sample_rate, latencyHint: "interactive" });
+    await ctx.resume();
+    const list = await (await fetch("../lists/P01_S1.json", { cache: "no-store" })).json();
+    const trials = list.blocks.flatMap((b) => b.halves.flatMap((h) => h.trials));
+    const n = parseInt(document.getElementById("n").value, 10);
+    const gap = parseInt(document.getElementById("gap").value, 10);
+    const deltas = [0.02, 0.05, 0.1, 0.2, 0.4];
+    const out = { sample_rate: ctx.sampleRate, ramp_ms: C.audio.ramp_ms, base_latency: ctx.baseLatency,
+      output_latency_start: ctx.outputLatency, user_agent: navigator.userAgent, started: new Date().toISOString(), sequences: [] };
+    log(`AudioContext sample rate ${ctx.sampleRate} Hz, base latency ${ctx.baseLatency}, output latency ${ctx.outputLatency}`);
+    for (let i = 0; i < n; i++) {
+      const t = trials[i % trials.length];
+      const sched = schedFor(t, deltas[i % deltas.length]);
+      const lay = P.layout(sched, ctx.sampleRate);
+      const buf = P.render(ctx, lay, C.audio.freq_hz, C.audio.ramp_ms, C.audio.amplitude);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+      const t0 = ctx.currentTime + 0.2;
+      src.start(t0);
+      const clock = P.makeClock(ctx);
+      out.sequences.push({ i, mode: t.mode, schedule: sched, seq_samples: lay.els.map((e) => e.n),
+        roles: lay.els.map((e) => e.role), kinds: lay.els.map((e) => e.kind),
+        audio_start_ctx: t0, audio_start_perf: clock.toPerf(t0), ts_source: clock.src, output_latency: ctx.outputLatency });
+      await sleep(200 + (lay.total / ctx.sampleRate) * 1000 + gap);
+      if ((i + 1) % 10 === 0) log(`${i + 1} / ${n}`);
+    }
+    log("Finished. Stop the recording. Saving loopback_log.json ...");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+    a.download = "loopback_log.json"; a.click();
+    window.TA_LOOPBACK = out;
+  });
+})();
+</script>
+</body>
+</html>

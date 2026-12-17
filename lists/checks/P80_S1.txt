@@ -1,0 +1,42 @@
+P80 session 1  cell 8  width wide  blocks LSSL  keys {'first': 'j', 'second': 'f'}  seed 119840681899502
+PASS main trials = 248 (expect 248)
+PASS S_250_longer: n=10, anchor-first=5
+PASS S_250_shorter: n=10, anchor-first=5
+PASS S_433_longer: n=10, anchor-first=5
+PASS S_433_shorter: n=10, anchor-first=5
+PASS S_750_longer: n=10, anchor-first=5
+PASS S_750_shorter: n=10, anchor-first=5
+PASS L_250_longer: n=10, anchor-first=5
+PASS L_250_shorter: n=10, anchor-first=5
+PASS L_433_longer: n=10, anchor-first=5
+PASS L_433_shorter: n=10, anchor-first=5
+PASS L_750_longer: n=10, anchor-first=5
+PASS L_750_shorter: n=10, anchor-first=5
+PASS reproduction S T=250.0: n=20 (expect 20)
+PASS reproduction S T=433.0: n=20 (expect 20)
+PASS reproduction S T=750.0: n=20 (expect 20)
+PASS reproduction L T=250.0: n=20 (expect 20)
+PASS reproduction L T=433.0: n=20 (expect 20)
+PASS reproduction L T=750.0: n=20 (expect 20)
+PASS catch trials = 8 (expect 8)
+PASS block 1 half 1: max same-task run 3
+PASS block 1: no catch in first 4 trials
+PASS block 1 half 2: max same-task run 3
+PASS block 2 half 1: max same-task run 4
+PASS block 2: no catch in first 4 trials
+PASS block 2 half 2: max same-task run 3
+PASS block 3 half 1: max same-task run 4
+PASS block 3: no catch in first 4 trials
+PASS block 3 half 2: max same-task run 3
+PASS block 4 half 1: max same-task run 4
+PASS block 4: no catch in first 4 trials
+PASS block 4 half 2: max same-task run 3
+PASS block 1 (L): realised log-mean 6.6200 vs nominal 6.6201; log-SD 0.314; n=300
+PASS block 1: all context tones within +/-2.0 SD (410-1372 ms)
+PASS block 2 (S): realised log-mean 5.5214 vs nominal 5.5215; log-SD 0.314; n=300
+PASS block 2: all context tones within +/-2.0 SD (137-457 ms)
+PASS block 3 (S): realised log-mean 5.5214 vs nominal 5.5215; log-SD 0.314; n=300
+PASS block 3: all context tones within +/-2.0 SD (137-457 ms)
+PASS block 4 (L): realised log-mean 6.6200 vs nominal 6.6201; log-SD 0.314; n=300
+PASS block 4: all context tones within +/-2.0 SD (410-1372 ms)
+PASS quadratic R^2 of |ln T - ln mu| on ln T = 0.0000 (expect ~0)

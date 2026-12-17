@@ -1,0 +1,17 @@
+# participant data never go into the repository
+data/
+results/
+data_sim/
+results_sim/
+*.csv
+*.wav
+loopback_log.json
+# LaTeX build files
+handbook/*.aux
+handbook/*.log
+handbook/*.out
+handbook/*.toc
+handbook/*.fls
+handbook/*.fdb_latexmk
+__pycache__/
+roster*.csv
